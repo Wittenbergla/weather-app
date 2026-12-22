@@ -311,7 +311,9 @@ function mountainRead(h, now) {
 const cloudBase = (T, Td) => Math.max(0, Math.round((T - Td) * 125 / 50) * 50);
 
 // ---- Render ----
-let TAB = (() => { try { return localStorage.getItem("wh-tab") || "today"; } catch (e) { return "today"; } })();
+const TABS = ["today", "summit", "map", "week", "tides"], fromHash = () => TABS.find(t => location.hash === "#" + t);
+let TAB = fromHash() || (() => { try { return localStorage.getItem("wh-tab") || "today"; } catch (e) { return "today"; } })();
+window.addEventListener("hashchange", () => { const t = fromHash(); if (t) showTab(t); });
 function showTab(t) {
   TAB = t; try { localStorage.setItem("wh-tab", t); } catch (e) {}
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
@@ -392,11 +394,11 @@ function render() {
   <section class="panel" data-panel="summit">${mtnHTML}</section>
 
   <section class="panel" data-panel="map"><div class="card"><h2>Terrain, wind and sun</h2>
+    <button type="button" class="btn" id="compassBtn" style="width:100%;margin-bottom:6px">Turn with my phone</button>
     <svg class="dial" id="dial" viewBox="-106 -112 212 218" role="img" aria-label="Map of the wind, the sun and the high ground around you"></svg>
     <p class="attr">Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)</p>
     <p class="mapsay" id="mapSay"></p>
-    <p class="note" id="headSay" style="margin-top:4px">North is at the top. Tap "Turn with my phone" and the map turns so its top is the way you're facing.</p>
-    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn" id="compassBtn">Turn with my phone</button></div>
+    <p class="note" id="headSay" style="margin-top:4px">North is at the top. Tap "Turn with my phone" above and the map turns so its top is the way you're facing.</p>
     <details><summary>Compass correction</summary><label>Degrees added to the phone's magnetic north<input type="number" id="decl" step="0.5" value="-26"></label><p class="note">About −26° around the Western Cape. Set 0 if the map already lines up with a real compass.</p></details>
   </div></section>
 
@@ -514,7 +516,7 @@ function drawDial(now) {
   const h = state.high[state.pick], peak = h ? (() => { const [px, py] = pt(h.bear, Math.min(R - 10, h.km / MAPKM * R)); return `<path d="M${px} ${py - 8}L${px + 7} ${py + 5}L${px - 7} ${py + 5}Z" fill="#F3F4F6" stroke="#111316" stroke-width="1.5"/>` + up(px, py, `<text x="${px + (px > 0 ? -10 : 10)}" y="${py}" text-anchor="${px > 0 ? "end" : "start"}" dominant-baseline="central" font-size="10" font-weight="700" fill="#F3F4F6" stroke="#111316" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${esc((h.name ? h.name + " " : "") + r0(h.el) + " m")}</text>`); })() : "";
   svg.innerHTML = `<defs><clipPath id="disc"><circle r="${R}"/></clipPath></defs>
     <circle r="${R + 1}" fill="#2A3038"/>
-    <g id="rose" style="transition:transform .35s ease-out">
+    <g id="rose">
       <g clip-path="url(#disc)">${tilesFor(state.lat, state.lon, R)}<rect x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" fill="#111316" opacity=".18"/>${rings}${ticks}${field.join("")}${axis}${sun}</g>
       ${peak}${letters}
     </g>
@@ -522,15 +524,25 @@ function drawDial(now) {
     <circle r="6" fill="#4DA3FF" stroke="#fff" stroke-width="2.5"/>
     <path id="facing" d="M0 ${-(R - 1)}l-6 -9h12z" fill="#F3F4F6" opacity="0"/>`;
   $("mapSay").textContent = "Wind " + fromTo(wd) + ", " + kn(ws) + " (" + r0(ws) + " km/h). " + (S.alt > -1 ? "Sun to the " + dirWord(S.az) + ", " + r0(S.alt) + "° up." : "Sun down, below the " + dirWord(S.az) + " horizon.") + (h ? " " + (h.name || "High ground") + " " + h.km + " km " + dirOf(h.bear) + "." : "");
-  turn();
+  paint(shown); turn();
 }
+// Ease the shown angle towards the compass, so the map and its upright labels move together and smoothly.
+let shown = 0, easing = false;
 function turn() {
+  if (!easing) { easing = true; requestAnimationFrame(step); }
+  if (heading != null) $("headSay").textContent = "Top of the circle is where you're facing: " + dirWord(heading) + " (" + r0(heading) + "°). Hold the phone flat.";
+}
+function step() {
+  const goal = heading == null ? 0 : -spin, d = goal - shown;
+  shown = Math.abs(d) < 0.2 ? goal : shown + d * 0.25;
+  paint(shown);
+  if (shown !== goal) requestAnimationFrame(step); else easing = false;
+}
+function paint(rot) {
   const g = $("rose"); if (!g) return;
-  const rot = heading == null ? 0 : -spin;
   g.style.transform = `rotate(${rot}deg)`;
   g.querySelectorAll(".up").forEach(t => t.setAttribute("transform", `rotate(${-rot} ${t.dataset.x} ${t.dataset.y})`));
   $("facing").setAttribute("opacity", heading == null ? 0 : 1);
-  if (heading != null) $("headSay").textContent = "Top of the circle is where you're facing: " + dirWord(heading) + " (" + r0(heading) + "°). Hold the phone flat.";
 }
 function onTurn(e) {
   let m = e.webkitCompassHeading;                       // iPhone: degrees from magnetic north
