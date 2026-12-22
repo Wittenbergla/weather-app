@@ -12,7 +12,7 @@
 :root{--bg:#111316;--card:#1B1E23;--card2:#252931;--line:#ffffff17;--ink:#F3F4F6;--soft:#A4AAB4;--sun:#FFC94D;--wet:#6CB8FF;--wind:#FF7A45;--good:#5BD68A;--fair:#FFC94D;--bad:#FF7A45}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{font-variant-numeric:tabular-nums;margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 h1,h2,h3,p{margin:0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -42,18 +42,20 @@ svg{flex:none}
 .panel{display:grid;gap:14px}
 .card{background:var(--card);border-radius:20px;padding:16px}
 .card h2,.h2{font-size:13px;font-weight:650;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 2px 2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;padding:6px 2px 4px}
 .temp{font-size:76px;line-height:.95;font-weight:700;letter-spacing:-3px}
 .cond{font-size:19px;font-weight:600;margin-top:6px}
 .sub{color:var(--soft);font-size:15px}
 .windbox{background:var(--card);border-radius:18px;padding:12px 14px;min-width:150px}
+.windbox .wl{font-size:12px;font-weight:650;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.sub.hl{display:flex;gap:12px;color:var(--ink);font-weight:600}
 .windbox .dir{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:var(--wind)}
 .windbox .spd{font-size:17px;font-weight:650;margin-top:2px}
 .windbox .gst{font-size:14px;color:var(--soft)}
-.say{font-size:17px;line-height:1.5}
+.say{font-size:16px;line-height:1.55}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chips span{background:var(--card2);border-radius:10px;padding:5px 10px;font-size:14px}
-.alert{border-radius:16px;padding:12px 14px;background:#FF7A451f;border:1px solid #FF7A4555}
+.alert{font-size:15px;border-radius:16px;padding:12px 14px;background:#FF7A451f;border:1px solid #FF7A4555}
 .alert b{display:block;color:var(--wind)}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px}
 .scroll::-webkit-scrollbar{display:none}
@@ -89,16 +91,18 @@ svg{flex:none}
 .lr .tp b{font-weight:700}.lr .tp span{color:var(--soft);font-size:13px;display:block;line-height:1.1}
 .lr .wd{display:flex;align-items:center;gap:6px;line-height:1.2}
 .lr .wd span{display:block;font-size:13px;color:var(--soft)}
-.dial{width:100%;max-width:340px;aspect-ratio:1;display:block;margin:8px auto 4px;overflow:visible}
-.mapsay{font-size:16px;margin-top:8px}
+.dial{width:100%;max-width:380px;aspect-ratio:1;display:block;margin:8px auto 4px;overflow:visible}
+.mapsay{font-size:16px;margin-top:10px}
+.attr{font-size:11px;color:var(--soft);text-align:center;margin-top:6px}.attr a{color:var(--soft)}
 .note{font-size:13px;color:var(--soft);margin-top:10px;line-height:1.45}
 details{margin-top:12px;font-size:14px;color:var(--soft)}
 summary{cursor:pointer;min-height:32px}
 details input{width:90px;min-height:40px;border-radius:10px;border:0;background:var(--card2);padding:0 10px;font-size:16px;margin-left:8px}
 .days{display:grid}
-.day{display:grid;grid-template-columns:52px 30px 40px 34px minmax(0,1fr) 34px;gap:8px;align-items:center;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;width:100%;text-align:left;font-size:16px}
+.day{display:grid;grid-template-columns:76px 28px 38px 34px minmax(0,1fr) 34px;gap:8px;align-items:center;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;width:100%;text-align:left;font-size:16px}
 .day:first-child{border-top:0}
-.day .nm{font-weight:600}
+.day .nm{font-weight:600;line-height:1.2}.day .nm small{display:block;font-size:12px;font-weight:500;color:var(--wind);white-space:nowrap}
+.day .rp.lo{color:var(--soft);font-weight:400}
 .day .rp{font-size:13px;color:var(--wet);text-align:right;font-weight:600}
 .day .lo{color:var(--soft);text-align:right}
 .day .hi2{font-weight:700;text-align:right}
@@ -334,7 +338,7 @@ function render() {
   const hourHTML = hours.map((i, k) => { const p = H.precipitation_probability[i] ?? 0; return `<div class="hr${k === 0 ? " now" : ""}"><div class="t">${k === 0 ? "Now" : hh(H.time[i] * 1000)}</div>${ICON(H.weather_code[i], H.is_day[i] === 1, 28)}<div class="d">${deg(H.temperature_2m[i])}</div><div class="p">${p >= 10 ? r0(p) + "%" : ""}</div><div class="w">${ARROW(H.wind_direction_10m[i], 13, "#FF7A45")}${r0(H.wind_speed_10m[i] / 1.852)}</div></div>`; }).join("");
 
   const lo = Math.min(...Dy.temperature_2m_min), hi = Math.max(...Dy.temperature_2m_max), x = v => (v - lo) / Math.max(1, hi - lo) * 100;
-  const dayHTML = Dy.time.map((t, i) => `<button class="day" type="button" aria-expanded="false" data-i="${i}"><span class="nm">${i === 0 ? "Today" : wd(t * 1000 + 43200000)}</span>${ICON(Dy.weather_code[i], true, 26)}<span class="rp">${(Dy.precipitation_probability_max[i] ?? 0) >= 10 ? r0(Dy.precipitation_probability_max[i]) + "%" : ""}</span><span class="lo">${deg(Dy.temperature_2m_min[i])}</span><span class="bar"><i style="left:${x(Dy.temperature_2m_min[i])}%;right:${100 - x(Dy.temperature_2m_max[i])}%"></i></span><span class="hi2">${deg(Dy.temperature_2m_max[i])}</span></button>
+  const dayHTML = Dy.time.map((t, i) => `<button class="day" type="button" aria-expanded="false" data-i="${i}"><span class="nm">${i === 0 ? "Today" : wd(t * 1000 + 43200000)}<small>${fromTo(Dy.wind_direction_10m_dominant[i])} ${r0(Dy.wind_speed_10m_max[i] / 1.852)} kn</small></span>${ICON(Dy.weather_code[i], true, 26)}<span class="rp${(Dy.precipitation_probability_max[i] ?? 0) < 30 ? " lo" : ""}">${(Dy.precipitation_probability_max[i] ?? 0) >= 10 ? r0(Dy.precipitation_probability_max[i]) + "%" : ""}</span><span class="lo">${deg(Dy.temperature_2m_min[i])}</span><span class="bar"><i style="left:${x(Dy.temperature_2m_min[i])}%;right:${100 - x(Dy.temperature_2m_max[i])}%"></i></span><span class="hi2">${deg(Dy.temperature_2m_max[i])}</span></button>
     <div class="daymore" id="dm${i}" hidden>${esc(wdl(t * 1000 + 43200000))}: ${esc(WORD(Dy.weather_code[i]))}. ${Dy.precipitation_sum[i] >= 0.2 ? "About " + Dy.precipitation_sum[i].toFixed(1) + " mm of rain over " + r0(Dy.precipitation_hours[i]) + " hours. " : "No real rain expected. "}Wind ${fromTo(Dy.wind_direction_10m_dominant[i])} up to ${KK(Dy.wind_speed_10m_max[i])}, gusts ${KK(Dy.wind_gusts_10m_max[i])}. UV ${r0(Dy.uv_index_max[i])} (${uvWord(Dy.uv_index_max[i]).toLowerCase()}). Sunrise ${hh(Dy.sunrise[i] * 1000)}, sunset ${hh(Dy.sunset[i] * 1000)}.</div>`).join("");
 
   // Summit
@@ -363,8 +367,8 @@ function render() {
 
   $("app").innerHTML = `
   <section class="panel" data-panel="today">
-    <div class="hero"><div><div class="temp">${deg(c.temperature_2m)}C</div><div class="cond">${esc(WORD(c.weather_code))}</div><div class="sub">Feels ${deg(c.apparent_temperature)} · High ${deg(R.hi)} · Low ${deg(R.lo)}</div></div>
-      <div class="windbox" aria-label="Wind now"><div class="dir">${ARROW(c.wind_direction_10m, 24, "#FF7A45")}${fromTo(c.wind_direction_10m)}</div><div class="spd">${kn(c.wind_speed_10m)} · ${r0(c.wind_speed_10m)} km/h</div><div class="gst">gusts ${kn(c.wind_gusts_10m)} · ${r0(c.wind_gusts_10m)} km/h</div></div></div>
+    <div class="hero"><div><div class="temp">${deg(c.temperature_2m)}C</div><div class="cond">${esc(WORD(c.weather_code))}</div><div class="sub">Feels like ${deg(c.apparent_temperature)}</div><div class="sub hl"><span>↑ ${deg(R.hi)}</span><span>↓ ${deg(R.lo)}</span></div></div>
+      <div class="windbox" aria-label="Wind now"><div class="wl">Wind</div><div class="dir">${ARROW(c.wind_direction_10m, 24, "#FF7A45")}${fromTo(c.wind_direction_10m)}</div><div class="spd">${kn(c.wind_speed_10m)} · ${r0(c.wind_speed_10m)} km/h</div><div class="gst">gusts ${kn(c.wind_gusts_10m)} · ${r0(c.wind_gusts_10m)} km/h</div></div></div>
     <div class="card"><p class="say">${esc(R.say)}</p><div class="chips" aria-label="What to take">${R.bring.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>
     ${R.alerts.map(a => `<div class="alert"><b>${esc(a[0])}</b>${esc(a[1])}</div>`).join("")}
     <div class="card"><h2>Next 48 hours</h2>
@@ -387,12 +391,13 @@ function render() {
 
   <section class="panel" data-panel="summit">${mtnHTML}</section>
 
-  <section class="panel" data-panel="map"><div class="card"><h2>Wind, sun and peak</h2>
-    <svg class="dial" id="dial" viewBox="-124 -124 248 248" role="img" aria-label="Map of the wind, the sun and the high ground around you"></svg>
+  <section class="panel" data-panel="map"><div class="card"><h2>Terrain, wind and sun</h2>
+    <svg class="dial" id="dial" viewBox="-106 -112 212 218" role="img" aria-label="Map of the wind, the sun and the high ground around you"></svg>
+    <p class="attr">Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)</p>
     <p class="mapsay" id="mapSay"></p>
-    <p class="note" id="headSay">North is at the top. Turn on the compass to see which way you're facing.</p>
-    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn" id="compassBtn">Show where I'm facing</button></div>
-    <details><summary>Compass correction</summary><label>Degrees added to the phone's magnetic north<input type="number" id="decl" step="0.5" value="-26"></label><p class="note">About −26° around the Western Cape. Set 0 if the facing arrow already matches a real compass.</p></details>
+    <p class="note" id="headSay" style="margin-top:4px">North is at the top. Tap "Turn with my phone" and the map turns so its top is the way you're facing.</p>
+    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn" id="compassBtn">Turn with my phone</button></div>
+    <details><summary>Compass correction</summary><label>Degrees added to the phone's magnetic north<input type="number" id="decl" step="0.5" value="-26"></label><p class="note">About −26° around the Western Cape. Set 0 if the map already lines up with a real compass.</p></details>
   </div></section>
 
   <section class="panel" data-panel="week"><div class="card"><h2>Next 7 days</h2><div class="days">${dayHTML}</div><p class="note">Tap a day for the details.</p></div></section>
@@ -473,42 +478,68 @@ function sunAt(ms, la, lo) {
   const az = (Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(p) - Math.sin(p) * Math.cos(H)) / R + 360) % 360;
   return { alt: alt / R, az };
 }
-let heading = null;
+let heading = null, spin = 0;
 const decl = () => { const v = parseFloat($("decl")?.value); return isNaN(v) ? 0 : v; };
+const MAPKM = 10;   // the map's radius in km
+function tilesFor(la, lo, R) {
+  // OpenTopoMap tiles at zoom 12, drawn at half size so they stay sharp on an iPhone screen.
+  const z = 12, n = 256 * 2 ** z, mpp = 156543.03392 * Math.cos(la * Math.PI / 180) / 2 ** z, s = R * mpp / (MAPKM * 1000);
+  const cx = (lo + 180) / 360 * n, sl = Math.sin(la * Math.PI / 180), cy = (0.5 - Math.log((1 + sl) / (1 - sl)) / (4 * Math.PI)) * n, span = MAPKM * 1000 / mpp;
+  const out = [];
+  for (let tx = Math.floor((cx - span) / 256); tx <= Math.floor((cx + span) / 256); tx++)
+    for (let ty = Math.floor((cy - span) / 256); ty <= Math.floor((cy + span) / 256); ty++)
+      out.push(`<image href="https://${"abc"[(tx + ty) % 3]}.tile.opentopomap.org/${z}/${tx}/${ty}.png" x="${((tx * 256 - cx) * s).toFixed(2)}" y="${((ty * 256 - cy) * s).toFixed(2)}" width="${(256 * s + 0.4).toFixed(2)}" height="${(256 * s + 0.4).toFixed(2)}" preserveAspectRatio="none"/>`);
+  return out.join("");
+}
 function drawDial(now) {
-  // The map always has true north at the top. With the compass on, a cone shows which way you're facing.
+  // The terrain map with wind, sun and peak on it. North is up until the compass is on;
+  // then everything inside turns so the top of the circle is the way you're facing.
   const svg = $("dial"), D = state.data; if (!svg || !D) return;
   const c = D.current, wd = c.wind_direction_10m, ws = c.wind_speed_10m, R = 100;
   const pt = (b, r) => [+(r * Math.sin(b * Math.PI / 180)).toFixed(2), +(-r * Math.cos(b * Math.PI / 180)).toFixed(2)];
-  const ticks = Array.from({ length: 72 }, (_, i) => { const b = i * 5, [x1, y1] = pt(b, R), [x2, y2] = pt(b, R - (b % 90 ? (b % 30 ? 4 : 8) : 12)); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F3F4F6" stroke-opacity="${b % 30 ? .3 : .75}" stroke-width="${b % 90 ? 1 : 2}"/>`; }).join("");
-  const letters = [["N", 0], ["E", 90], ["S", 180], ["W", 270]].map(([t, b]) => { const [x, y] = pt(b, R + 14); return `<text x="${x}" y="${y + 5}" text-anchor="middle" fill="${t === "N" ? "#FF7A45" : "#F3F4F6"}" font-size="15" font-weight="700">${t}</text>`; }).join("");
-  const rings = [2.5, 5, 7.5].map(k => `<circle r="${k / 10 * (R - 12)}" fill="none" stroke="#F3F4F6" stroke-opacity=".08"/>`).join("");
+  const up = (x, y, inner) => `<g class="up" data-x="${x}" data-y="${y}">${inner}</g>`;
+  const label = (x, y, t, col, size = 11, w = 700) => up(x, y, `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="${w}" fill="${col}" stroke="#111316" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${esc(t)}</text>`);
+  const ticks = Array.from({ length: 72 }, (_, i) => { const b = i * 5, [x1, y1] = pt(b, R), [x2, y2] = pt(b, R - (b % 90 ? (b % 30 ? 3 : 6) : 9)); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111316" stroke-opacity="${b % 30 ? .45 : .8}" stroke-width="${b % 90 ? 1 : 2}"/>`; }).join("");
+  const letters = [["N", 0], ["E", 90], ["S", 180], ["W", 270]].map(([t, b]) => { const [x, y] = pt(b, R - 17); return up(x, y, `<circle cx="${x}" cy="${y}" r="9" fill="#111316" fill-opacity=".8"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" fill="${t === "N" ? "#FF7A45" : "#F3F4F6"}">${t}</text>`); }).join("");
+  const rings = [5].map(k => { const r = k / MAPKM * R, [lx, ly] = pt(135, r); return `<circle r="${r}" fill="none" stroke="#111316" stroke-opacity=".35" stroke-dasharray="2 3"/>` + label(lx, ly, k + " km", "#F3F4F6", 9, 600); }).join("");
   const to = (wd + 180) % 360, field = [];
-  for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const x = (i + (j % 2 ? .5 : 0)) * 26, y = j * 24; if (Math.hypot(x, y) > R - 16 || Math.hypot(x, y) < 16) continue;
-    const L = Math.min(18, 8 + ws / 1.852 * .4), [dx, dy] = pt(to, L / 2), [hx1, hy1] = pt(to + 150, 5.5), [hx2, hy2] = pt(to - 150, 5.5);
-    field.push(`<path d="M${x - dx} ${y - dy}L${x + dx} ${y + dy}M${x + dx + hx1} ${y + dy + hy1}L${x + dx} ${y + dy}L${x + dx + hx2} ${y + dy + hy2}" stroke="#FF7A45" stroke-opacity=".85" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`); }
-  const [ax, ay] = pt(wd, R - 2), [bx, by] = pt(to, R - 2), [w1x, w1y] = pt(wd - 6, R + 2), [w2x, w2y] = pt(wd + 6, R + 2), [tipx, tipy] = pt(wd, R - 14);
-  const axis = `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#FF7A45" stroke-dasharray="4 4" stroke-opacity=".7"/><path d="M${w1x} ${w1y}L${w2x} ${w2y}L${tipx} ${tipy}Z" fill="#FF7A45"/>`;
+  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const x = (i + (j % 2 ? .5 : 0)) * 36, y = j * 34; if (Math.hypot(x, y) > R - 30 || Math.hypot(x, y) < 18) continue;
+    const L = Math.min(16, 8 + ws / 1.852 * .35), [dx, dy] = pt(to, L / 2), [hx1, hy1] = pt(to + 150, 5), [hx2, hy2] = pt(to - 150, 5);
+    const d = `M${x - dx} ${y - dy}L${x + dx} ${y + dy}M${x + dx + hx1} ${y + dy + hy1}L${x + dx} ${y + dy}L${x + dx + hx2} ${y + dy + hy2}`;
+    field.push(`<path d="${d}" stroke="#111316" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#FF7A45" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`); }
+  const [ax, ay] = pt(wd, R - 2), [bx, by] = pt(to, R - 2), [w1x, w1y] = pt(wd - 6, R + 1), [w2x, w2y] = pt(wd + 6, R + 1), [tipx, tipy] = pt(wd, R - 13);
+  const axis = `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#FF7A45" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M${w1x} ${w1y}L${w2x} ${w2y}L${tipx} ${tipy}Z" fill="#FF7A45" stroke="#111316" stroke-width="1"/>`;
   const S = sunAt(now, state.lat, state.lon), [sx, sy] = pt(S.az, R - 2);
-  const sun = S.alt > -1 ? `<line x1="0" y1="0" x2="${sx}" y2="${sy}" stroke="#FFC94D" stroke-dasharray="2 4"/><circle cx="${sx}" cy="${sy}" r="7" fill="#FFC94D"/>` : `<circle cx="${sx}" cy="${sy}" r="6" fill="none" stroke="#FFC94D" stroke-width="1.5" stroke-dasharray="2 2"/>`;
-  const h = state.high[state.pick], peak = h ? (() => { const [px, py] = pt(h.bear, Math.min(R - 12, h.km / 10 * (R - 12))); return `<path d="M${px} ${py - 8}L${px + 7} ${py + 5}L${px - 7} ${py + 5}Z" fill="#F3F4F6"/>`; })() : "";
-  const [c1x, c1y] = pt(-22, R - 6), [c2x, c2y] = pt(22, R - 6);
-  const face = `<g id="face" style="transition:transform .2s linear" opacity="${heading == null ? 0 : 1}"><path d="M0 0L${c1x} ${c1y}A${R - 6} ${R - 6} 0 0 1 ${c2x} ${c2y}Z" fill="#F3F4F6" fill-opacity=".14" stroke="#F3F4F6" stroke-opacity=".6"/><path d="M0 ${-(R + 4)}l-6 -10h12z" fill="#F3F4F6"/></g>`;
-  svg.innerHTML = `<circle r="${R}" fill="#14171B" stroke="#F3F4F6" stroke-opacity=".5"/>${rings}${ticks}${face}${field.join("")}${axis}${sun}${peak}<circle r="5.5" fill="#F3F4F6" stroke="#111316" stroke-width="3"/>${letters}`;
+  const sun = S.alt > -1 ? `<line x1="0" y1="0" x2="${sx}" y2="${sy}" stroke="#FFC94D" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="${sx}" cy="${sy}" r="7" fill="#FFC94D" stroke="#111316" stroke-width="1.5"/>` : `<circle cx="${sx}" cy="${sy}" r="6" fill="#111316" stroke="#FFC94D" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+  const h = state.high[state.pick], peak = h ? (() => { const [px, py] = pt(h.bear, Math.min(R - 10, h.km / MAPKM * R)); return `<path d="M${px} ${py - 8}L${px + 7} ${py + 5}L${px - 7} ${py + 5}Z" fill="#F3F4F6" stroke="#111316" stroke-width="1.5"/>` + up(px, py, `<text x="${px + (px > 0 ? -10 : 10)}" y="${py}" text-anchor="${px > 0 ? "end" : "start"}" dominant-baseline="central" font-size="10" font-weight="700" fill="#F3F4F6" stroke="#111316" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${esc((h.name ? h.name + " " : "") + r0(h.el) + " m")}</text>`); })() : "";
+  svg.innerHTML = `<defs><clipPath id="disc"><circle r="${R}"/></clipPath></defs>
+    <circle r="${R + 1}" fill="#2A3038"/>
+    <g id="rose" style="transition:transform .35s ease-out">
+      <g clip-path="url(#disc)">${tilesFor(state.lat, state.lon, R)}<rect x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" fill="#111316" opacity=".18"/>${rings}${ticks}${field.join("")}${axis}${sun}</g>
+      ${peak}${letters}
+    </g>
+    <circle r="${R}" fill="none" stroke="#F3F4F6" stroke-opacity=".7" stroke-width="1.5"/>
+    <circle r="6" fill="#4DA3FF" stroke="#fff" stroke-width="2.5"/>
+    <path id="facing" d="M0 ${-(R - 1)}l-6 -9h12z" fill="#F3F4F6" opacity="0"/>`;
   $("mapSay").textContent = "Wind " + fromTo(wd) + ", " + kn(ws) + " (" + r0(ws) + " km/h). " + (S.alt > -1 ? "Sun to the " + dirWord(S.az) + ", " + r0(S.alt) + "° up." : "Sun down, below the " + dirWord(S.az) + " horizon.") + (h ? " " + (h.name || "High ground") + " " + h.km + " km " + dirOf(h.bear) + "." : "");
   turn();
 }
 function turn() {
-  const g = $("face"); if (!g) return;
-  g.setAttribute("opacity", heading == null ? 0 : 1);
-  g.style.transform = `rotate(${heading ?? 0}deg)`;
-  if (heading != null) $("headSay").textContent = "You're facing " + dirWord(heading) + " (" + r0(heading) + "°, true north). Hold the phone flat.";
+  const g = $("rose"); if (!g) return;
+  const rot = heading == null ? 0 : -spin;
+  g.style.transform = `rotate(${rot}deg)`;
+  g.querySelectorAll(".up").forEach(t => t.setAttribute("transform", `rotate(${-rot} ${t.dataset.x} ${t.dataset.y})`));
+  $("facing").setAttribute("opacity", heading == null ? 0 : 1);
+  if (heading != null) $("headSay").textContent = "Top of the circle is where you're facing: " + dirWord(heading) + " (" + r0(heading) + "°). Hold the phone flat.";
 }
 function onTurn(e) {
   let m = e.webkitCompassHeading;                       // iPhone: degrees from magnetic north
   if (m == null && e.absolute && e.alpha != null) m = (360 - e.alpha) % 360;   // Android: absolute alpha
   if (m == null) return;
-  heading = ((m + decl()) % 360 + 360) % 360; turn();
+  const h = ((m + decl()) % 360 + 360) % 360;
+  // Turn the short way round, so the map never spins a full circle at north.
+  spin += ((h - (heading ?? h)) + 540) % 360 - 180; heading = h; if (spin === 0 && h) spin = h;
+  turn();
 }
 $("app").addEventListener("click", async ev => {
   if (ev.target.id !== "compassBtn") return;
