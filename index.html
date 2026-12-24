@@ -136,12 +136,13 @@ details input{width:90px;min-height:40px;border-radius:10px;border:0;background:
 </div></header>
 <main class="wrap">
   <div id="app"><div class="status"><h2>Getting your forecast</h2><p>Allow location when Safari asks, so the forecast follows you.</p></div></div>
-  <p class="foot">Forecast, terrain and sea data: <a href="https://open-meteo.com/">Open-Meteo</a>. Your location is only sent, rounded, to Open-Meteo to get the forecast.</p>
+  <p class="foot">Forecast, terrain and sea data: <a href="https://open-meteo.com/">Open-Meteo</a>. Warnings: <a href="https://www.weathersa.co.za/">South African Weather Service</a>. Your location is only sent to Open-Meteo, rounded to about 100 m, to get the forecast.</p>
 </main>
 
 <script>
 {
 const API = "https://api.open-meteo.com/v1/", MARINE = "https://marine-api.open-meteo.com/v1/marine", GEO = "https://geocoding-api.open-meteo.com/v1/search";
+const WARN = "https://raw.githubusercontent.com/wittenbergla/weather-app/data/warnings.json";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -234,11 +235,36 @@ async function load(la, lo) {
     const m = await getJSON(MARINE + "?latitude=" + la + "&longitude=" + lo + "&hourly=sea_level_height_msl,wave_height,swell_wave_height,swell_wave_period,sea_surface_temperature&forecast_days=3&timezone=auto&timeformat=unixtime&cell_selection=sea");
     if (km(la, lo, m.latitude, m.longitude) <= 25 && (m.hourly?.sea_level_height_msl || []).some(v => v != null)) state.tide = m.hourly;
   } catch (e) {}
+  // Official warnings cover South Africa only. The list is matched to your spot here, on the phone.
+  state.warn = null;
+  if (arr[0].timezone === "Africa/Johannesburg") { try { state.warn = await getJSON(WARN); } catch (e) { state.warn = { failed: true }; } }
   state.data = arr[0]; state.high = terrain.high.map((h, i) => ({ ...h, f: arr[i + 1] })); state.base = terrain.base ?? arr[0].elevation; state.profile = terrain.profile;
   state.lat = la; state.lon = lo; state.at = Date.now(); state.pick = Math.min(state.pick, Math.max(0, state.high.length - 1));
   save(); render();
 }
 
+
+// ---- Official South African Weather Service warnings ----
+const PROV = { WC: "Western Cape", EC: "Eastern Cape", NC: "Northern Cape", FS: "Free State", KZN: "KwaZulu-Natal", GP: "Gauteng", MP: "Mpumalanga", LP: "Limpopo", NW: "North West" };
+const inShape = (la, lo, s) => { let on = false; for (let i = 0, j = s.length - 1; i < s.length; j = i++) { const [a, b] = s[i], [c, d] = s[j]; if (b > lo !== d > lo && la < (c - a) * (lo - b) / (d - b) + a) on = !on; } return on; };
+// Distance in km to the nearest edge of a shape
+const kmToShape = (la, lo, s) => { const k = 111.2, q = k * Math.cos(la * Math.PI / 180), P = s.map(([a, b]) => [(b - lo) * q, (a - la) * k]); let best = Infinity;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [x, y] = P[j], dx = P[i][0] - x, dy = P[i][1] - y, t = Math.max(0, Math.min(1, -(x * dx + y * dy) / (dx * dx + dy * dy || 1))); best = Math.min(best, Math.hypot(x + t * dx, y + t * dy)); }
+  return best; };
+function official(now) {
+  const W = state.warn; if (!W) return "";
+  const site = `<a href="https://www.weathersa.co.za/" style="color:inherit">weathersa.co.za</a>`;
+  if (W.failed || !(now - W.checked < 6 * 3600000)) return `<p class="note">Couldn't check the official South African warnings. See ${site}.</p>`;
+  // Sea areas (M_) end at the shoreline, so they also count within 10 km of it.
+  const hits = W.warnings.filter(w => w.to > now).map(w => ({ ...w, area: w.areas.find(a => a.shapes.some(s => inShape(state.lat, state.lon, s) || a.name.startsWith("M_") && kmToShape(state.lat, state.lon, s) <= 10)) })).filter(w => w.area).sort((a, b) => a.from - b.from);
+  const lines = t => t.split("\n").map(l => l.replace(/^\s*-\s*/, "").trim()).filter(Boolean).map(esc).join("<br>");
+  const cards = hits.map(w => `<div class="alert"><b>${esc(w.event)}${w.level ? ", level " + w.level + " of 10" : ""}</b>${w.from <= now ? "In force until " : esc(wd(w.from)) + " " + hh(w.from) + " to "}${esc(wd(w.to))} ${hh(w.to)}, ${w.area.name.startsWith("M_") ? "at sea and along the shore, " : ""}${esc(w.area.name.replace(/^M_/, "").split(" / ").pop())}.
+    <details><summary>What to expect and do</summary>${lines(w.impact)}${w.advice ? "<br><br>" + lines(w.advice) : ""}</details><small>Official warning, South African Weather Service</small></div>`).join("");
+  // Some bulletins are listed without their area file, so we can't tell whether they reach you.
+  const gaps = [...new Set(W.missing.filter(m => now - m.sent < 1.5 * 864e5).map(m => m.event + " (" + (PROV[m.province] || m.province) + ")"))].map(esc).join(", ");
+  const none = gaps ? "" : hits.length ? "Official warnings checked " + hh(W.checked) + "." : "No official weather warnings for your spot. South African Weather Service, checked " + hh(W.checked) + ".";
+  return cards + `<p class="note" style="margin-top:0">${none}${gaps ? "Warnings issued, but the area wasn't published, so check whether it reaches you: " + gaps + ". See " + site + "." : ""}</p>`;
+}
 
 // ---- Plain words ----
 function readOut(D, now) {
@@ -372,6 +398,7 @@ function render() {
     <div class="hero"><div><div class="temp">${deg(c.temperature_2m)}C</div><div class="cond">${esc(WORD(c.weather_code))}</div><div class="sub">Feels like ${deg(c.apparent_temperature)}</div><div class="sub hl"><span>↑ ${deg(R.hi)}</span><span>↓ ${deg(R.lo)}</span></div></div>
       <div class="windbox" aria-label="Wind now"><div class="wl">Wind</div><div class="dir">${ARROW(c.wind_direction_10m, 24, "#FF7A45")}${fromTo(c.wind_direction_10m)}</div><div class="spd">${kn(c.wind_speed_10m)} · ${r0(c.wind_speed_10m)} km/h</div><div class="gst">gusts ${kn(c.wind_gusts_10m)} · ${r0(c.wind_gusts_10m)} km/h</div></div></div>
     <div class="card"><p class="say">${esc(R.say)}</p><div class="chips" aria-label="What to take">${R.bring.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>
+    ${official(now)}
     ${R.alerts.map(a => `<div class="alert"><b>${esc(a[0])}</b>${esc(a[1])}</div>`).join("")}
     <div class="card"><h2>Next 48 hours</h2>
       <div class="scroll"><div class="hours">${hourHTML}</div></div>
@@ -590,10 +617,11 @@ function follow() {
   if (!navigator.geolocation) { showMsg("This browser can't share your location", "Use Search to pick a place."); return; }
   if (watchId != null) navigator.geolocation.clearWatch(watchId);
   watchId = navigator.geolocation.watchPosition(pos => {
-    const la = +pos.coords.latitude.toFixed(2), lo = +pos.coords.longitude.toFixed(2);
-    // Reload when you have moved about 2 km, or the forecast is older than 30 minutes
-    if (!state.data || state.lat == null || km(state.lat, state.lon, la, lo) > 2 || Date.now() - state.at > 30 * 60000) load(la, lo).catch(err);
-  }, e => { if (!state.data) showMsg("Location is off", "Allow location for this site in Settings › Safari › Location, or use Search to pick a place."); }, { enableHighAccuracy: false, maximumAge: 120000, timeout: 20000 });
+    // About 100 m: on a steep coast the height, and so the temperature, changes a lot within 1 km
+    const la = +pos.coords.latitude.toFixed(3), lo = +pos.coords.longitude.toFixed(3);
+    // Reload when you have moved about 500 m, or the forecast is older than 30 minutes
+    if (!state.data || state.lat == null || km(state.lat, state.lon, la, lo) > 0.5 || Date.now() - state.at > 30 * 60000) load(la, lo).catch(err);
+  }, e => { if (!state.data) showMsg("Location is off", "Allow location for this site in Settings › Safari › Location, or use Search to pick a place."); }, { enableHighAccuracy: true, maximumAge: 120000, timeout: 20000 });
 }
 const showMsg = (h, p) => { $("app").innerHTML = `<div class="status"><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`; };
 const err = e => { $("age").textContent = "couldn't update"; if (!state.data) showMsg("Couldn't get the forecast", "Check your connection and tap Refresh."); };

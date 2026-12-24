@@ -1,0 +1,36 @@
+name: Weather warnings
+# Puts the current South African warnings on the "data" branch, where the app reads them.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/warnings.mjs, .github/workflows/warnings.yml]
+  pull_request:
+    paths: [scripts/warnings.mjs, .github/workflows/warnings.yml]
+permissions:
+  contents: read
+concurrency: warnings-${{ github.ref }}
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: mkdir -p "$RUNNER_TEMP/out" && node scripts/warnings.mjs "$RUNNER_TEMP/out/warnings.json"
+      # The branch always holds one commit, so the repository doesn't grow.
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git checkout --orphan data-new
+          git rm -rfq .
+          cp "$RUNNER_TEMP/out/warnings.json" .
+          git add warnings.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Current weather warnings"
+          git push -f origin data-new:data
